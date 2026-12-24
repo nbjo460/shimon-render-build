@@ -1,0 +1,28 @@
+name: Build Shimon static mount
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Build and publish only the portfolio mount
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout -- "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" src
+          cd src
+          git checkout --detach "$GITHUB_SHA"
+          unzip -q site.zip
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:build-${GITHUB_SHA}"
+          docker build --platform linux/amd64 --tag "$image" .
+          docker run --rm --platform linux/amd64 --mount "type=bind,src=$PWD/test.cjs,dst=/opt/shimon/test.cjs,readonly" "$image" node --test /opt/shimon/test.cjs
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          docker logout ghcr.io
