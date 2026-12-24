@@ -20,6 +20,8 @@ jobs:
           cd src
           git checkout --detach "$GITHUB_SHA"
           unzip -q site-v2.zip
+          rm -- site/assets/index-BgzrsGkU.js site/assets/intro-B6cMgati.js
+          unzip -oq patch-0454.zip
           image="ghcr.io/${GITHUB_REPOSITORY,,}:build-${GITHUB_SHA}"
           docker build --platform linux/amd64 --tag "$image" .
           docker run --rm --platform linux/amd64 --mount "type=bind,src=$PWD/test.cjs,dst=/opt/shimon/test.cjs,readonly" "$image" node --test /opt/shimon/test.cjs
