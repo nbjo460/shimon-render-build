@@ -19,9 +19,13 @@ jobs:
           git clone --no-checkout -- "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" src
           cd src
           git checkout --detach "$GITHUB_SHA"
-          unzip -q site-v2.zip
-          rm -- site/assets/index-BgzrsGkU.js site/assets/intro-B6cMgati.js
-          unzip -oq patch-0454.zip
+          unzip -q shimon-a1.zip
+          unzip -q shimon-c1.zip
+          unzip -q shimon-c2.zip
+          unzip -q shimon-c3.zip
+          unzip -q shimon-c4.zip
+          unzip -q shimon-c5.zip
+          unzip -q shimon-c6.zip
           image="ghcr.io/${GITHUB_REPOSITORY,,}:build-${GITHUB_SHA}"
           docker build --platform linux/amd64 --tag "$image" .
           docker run --rm --platform linux/amd64 --mount "type=bind,src=$PWD/test.cjs,dst=/opt/shimon/test.cjs,readonly" "$image" node --test /opt/shimon/test.cjs
